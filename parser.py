@@ -3,8 +3,8 @@ from datetime import datetime
 import requests
 from bs4 import BeautifulSoup
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
-CHAT_ID = os.environ.get("CHAT_ID")
+TELEGRAM_TOKEN = os.environ.get("9108284031:AAHLr462Hm1TyZGujUzyctaTOLtJW4_Gw3k")
+CHAT_ID = os.environ.get("9074038100")
 URL = "https://zakupki.gov.kg"
 SEEN_FILE, LOTS_FILE = "seen_lots.json", "lots.json"
 
