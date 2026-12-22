@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Мой Тендер-Радар (КР)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen">
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h1 class="text-xl sm:text-2xl font-bold text-slate-900">Мой Тендер-Радар (КР)</h1>
+        <p class="text-xs sm:text-sm text-slate-500">Лоты до 100 000 сом · Ош и Ошская область · Расчёт маржи ИП</p>
+      </div>
+      <div class="flex items-center gap-2">
+        <a href="https://zakupki.gov.kg" target="_blank" rel="noopener noreferrer"
+           class="px-3 py-2 text-sm font-medium rounded-lg border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition">
+          zakupki.gov.kg ↗
+        </a>
+        <button onclick="openModal()"
+                class="px-4 py-2 text-sm font-semibold rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white transition">
+          + Добавить лот
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-4" id="kpi-container">
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Подходящие лоты</p>
+        <p class="text-2xl font-bold text-slate-900 mt-1" id="kpi-count">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Потенц. прибыль</p>
+        <p class="text-2xl font-bold text-emerald-600 mt-1" id="kpi-profit">0 сом</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">В работе</p>
+        <p class="text-2xl font-bold text-amber-600 mt-1" id="kpi-work">0</p>
+      </div>
+      <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+        <p class="text-xs font-medium text-slate-500 uppercase">Поданные заявки</p>
+        <p class="text-2xl font-bold text-blue-600 mt-1" id="kpi-sent">0</p>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Filters + Lots -->
+      <div class="lg:col-span-2 space-y-4">
+        <!-- Filters -->
+        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
+            <input type="text" id="filter-search" oninput="renderLots()"
+                   placeholder="Поиск по названию..."
+                   class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <select id="filter-category" onchange="renderLots()"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">Все ниши</option>
+              <option value="Стройматериалы">Стройматериалы</option>
+              <option value="Канцтовары">Канцтовары</option>
+              <option value="Электроника">Электроника</option>
+            </select>
+            <select id="filter-region" onchange="renderLots()"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">Все регионы</option>
+              <option value="г. Ош">г. Ош</option>
+              <option value="Ошская область">Ошская область</option>
+            </select>
+            <select id="filter-status" onchange="renderLots()"
+                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="all">Все статусы</option>
+              <option value="Новый">Новый</option>
+              <option value="В работе">В работе</option>
+              <option value="Подал">Подал</option>
+              <option value="Выиграл">Выиграл</option>
+              <option value="Архив">Архив</option>
+            </select>
+          </div>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="filter-budget" checked onchange="renderLots()" class="rounded text-emerald-600 focus:ring-emerald-500" />
+              Показывать только до 100 000 сом
+            </label>
+            <button onclick="resetDemo()" class="text-slate-400 hover:text-slate-700 underline">
+              Сбросить демо-данные
+            </button>
+          </div>
+        </div>
+
+        <!-- Lots List -->
+        <div id="lots-list" class="space-y-3"></div>
+      </div>
+
+      <!-- Right: Calculator -->
+      <aside class="space-y-4">
+        <div class="bg-white p-5 rounded-xl border border-slate-200 shadow-sm sticky top-24 space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-bold text-slate-900">Калькулятор маржи</h2>
+            <span id="calc-badge" class="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800">Выгодно</span>
+          </div>
+
+          <div class="space-y-3 text-sm">
+            <div>
+              <label class="block text-slate-600 mb-1">Сумма лота / контракта (сом)</label>
+              <input type="number" id="calc-price" value="80000" oninput="calculate()"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">Закупочная цена товара (сом)</label>
+              <input type="number" id="calc-cost" value="58000" oninput="calculate()"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-slate-600 mb-1">Доставка (сом)</label>
+                <input type="number" id="calc-delivery" value="2500" oninput="calculate()"
+                       class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-slate-600 mb-1">Прочие (сом)</label>
+                <input type="number" id="calc-other" value="1300" oninput="calculate()"
+                       class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-600 mb-1">Налог ИП (%)</label>
+              <input type="number" id="calc-tax" value="4" step="0.5" oninput="calculate()"
+                     class="w-full px-3 py-2 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <hr class="border-slate-200" />
+
+          <div class="space-y-2 text-sm">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Налог ИП:</span>
+              <span class="font-medium" id="res-tax">0 сом</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Общие расходы:</span>
+              <span class="font-medium" id="res-total-cost">0 сом</span>
+            </div>
+            <div class="flex justify-between text-base font-bold pt-1">
+              <span>Чистая прибыль:</span>
+              <span id="res-profit" class="text-emerald-600">0 сом</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Маржинальность:</span>
+              <span class="font-semibold" id="res-margin">0%</span>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-lg p-3 text-xs text-slate-600">
+            <p class="font-semibold text-slate-800 mb-1">Предельная цена для торгов (при 10% марже):</p>
+            <p class="text-base font-bold text-slate-900" id="res-min-bid">0 сом</p>
+            <p class="mt-1 text-slate-500">Ниже этой суммы на аукционе опускаться невыгодно.</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Modal Add Lot -->
+  <div id="lot-modal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center p-4 z-50">
+    <div class="bg-white rounded-xl max-w-lg w-full p-6 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-bold">Добавить свой лот</h3>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-700 text-xl leading-none">&times;</button>
+      </div>
+      <form id="add-lot-form" onsubmit="addLot(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-slate-600 mb-1">Название лота *</label>
+          <input type="text" id="new-title" required placeholder="Напр: Картриджи и бумага А4 для школы №12"
+                 class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Ниша</label>
+            <select id="new-category" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              <option value="Стройматериалы">Стройматериалы</option>
+              <option value="Канцтовары">Канцтовары</option>
+              <option value="Электроника">Электроника</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Регион</label>
+            <select id="new-region" class="w-full px-3 py-2 border border-slate-300 rounded-lg">
+              <option value="г. Ош">г. Ош</option>
+              <option value="Ошская область">Ошская область</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Сумма лота (сом) *</label>
+            <input type="number" id="new-price" required min="1" placeholder="85000"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Оценоч. закупка (сом)</label>
+            <input type="number" id="new-cost" min="0" placeholder="62000"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 mb-1">Дедлайн</label>
+            <input type="date" id="new-deadline"
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+          <div>
+            <label class="block text-slate-600 mb-1">Ссылка на zakupki.gov.kg</label>
+            <input type="url" id="new-url" placeholder="https://zakupki.gov.kg/..."
+                   class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 mb-1">Заметка</label>
+          <input type="text" id="new-note" placeholder="Уточнить наличие на базе в Оше"
+                 class="w-full px-3 py-2 border border-slate-300 rounded-lg" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-lg border border-slate-300 hover:bg-slate-100">Отмена</button>
+          <button type="submit" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">Сохранить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'tender_radar_kg_v1';
+
+    const DEFAULT_LOTS = [
+      {
+        id: 'demo-1',
+        title: 'Расходные материалы для оргтехники (картриджи, тонеры)',
+        category: 'Электроника',
+        region: 'г. Ош',
+        price: 78500,
+        cost: 56000,
+        deadline: '2026-12-28',
+        status: 'Новый',
+        url: 'https://zakupki.gov.kg',
+        note: 'Демо-лот: уточнить совместимость моделей принтеров'
+      },
+      {
+        id: 'demo-2',
+        title: 'Сантехника и фитинги для текущего ремонта здания',
+        category: 'Стройматериалы',
+        region: 'г. Ош',
+        price: 92000,
+        cost: 69000,
+        deadline: '2026-12-29',
+        status: 'В работе',
+        url: 'https://zakupki.gov.kg',
+        note: 'Демо-лот: можно собрать за один рейс на оптовой базе'
+      },
+      {
+        id: 'demo-3',
+        title: 'Канцелярские товары (бумага А4, папки, журналы учёта)',
+        category: 'Канцтовары',
+        region: 'Ошская область',
+        price: 45000,
+        cost: 37500,
+        deadline: '2026-12-27',
+        status: 'Подал',
+        url: 'https://zakupki.gov.kg',
+        note: 'Демо-лот: низкий порог входа, но высокая конкуренция'
+      }
+    ];
+
+    let lots = loadLots();
+
+    function loadLots() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved ? JSON.parse(saved) : [...DEFAULT_LOTS];
+      } catch {
+        return [...DEFAULT_LOTS];
+      }
+    }
+
+    function saveLots() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(lots));
+    }
+
+    function resetDemo() {
+      if (confirm('Вернуть стартовые демо-лоты?')) {
+        lots = [...DEFAULT_LOTS];
+        saveLots();
+        renderLots();
+      }
+    }
+
+    function fmt(num) {
+      return Math.round(num).toLocaleString('ru-RU') + ' сом';
+    }
+
+    function sendToCalc(price, cost) {
+      document.getElementById('calc-price').value = price;
+      document.getElementById('calc-cost').value = cost || Math.round(price * 0.75);
+      calculate();
+    }
+
+    function updateStatus(id, newStatus) {
+      const lot = lots.find(l => l.id === id);
+      if (lot) {
+        lot.status = newStatus;
+        saveLots();
+        renderLots();
+      }
+    }
+
+    function deleteLot(id) {
+      if (confirm('Удалить этот лот?')) {
+        lots = lots.filter(l => l.id !== id);
+        saveLots();
+        renderLots();
+      }
+    }
+
+    function statusBadgeClass(status) {
+      switch (status) {
+        case 'Новый': return 'bg-slate-100 text-slate-700';
+        case 'В работе': return 'bg-amber-100 text-amber-800';
+        case 'Подал': return 'bg-blue-100 text-blue-800';
+        case 'Выиграл': return 'bg-emerald-100 text-emerald-800';
+        default: return 'bg-slate-200 text-slate-500';
+      }
+    }
+
+    function renderLots() {
+      const search = document.getElementById('filter-search').value.trim().toLowerCase();
+      const cat = document.getElementById('filter-category').value;
+      const reg = document.getElementById('filter-region').value;
+      const status = document.getElementById('filter-status').value;
+      const onlyUnder100k = document.getElementById('filter-budget').checked;
+
+      const filtered = lots.filter(l => {
+        if (onlyUnder100k && l.price > 100000) return false;
+        if (cat !== 'all' && l.category !== cat) return false;
+        if (reg !== 'all' && l.region !== reg) return false;
+        if (status !== 'all' && l.status !== status) return false;
+        if (search && !l.title.toLowerCase().includes(search) && !(l.note || '').toLowerCase().includes(search)) return false;
+        return true;
+      });
+
+      // KPIs
+      document.getElementById('kpi-count').textContent = filtered.length;
+      const totalPotProfit = filtered.reduce((sum, l) => {
+        const tax = l.price * 0.04;
+        const estProfit = l.price - (l.cost || l.price * 0.75) - tax - 2500;
+        return sum + Math.max(0, estProfit);
+      }, 0);
+      document.getElementById('kpi-profit').textContent = fmt(totalPotProfit);
+      document.getElementById('kpi-work').textContent = lots.filter(l => l.status === 'В работе').length;
+      document.getElementById('kpi-sent').textContent = lots.filter(l => l.status === 'Подал').length;
+
+      const container = document.getElementById('lots-list');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="bg-white p-8 rounded-xl border border-dashed border-slate-300 text-center text-slate-500 text-sm">Нет лотов по выбранным фильтрам. Нажмите «+ Добавить лот», чтобы внести свой.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(l => {
+        const estProfit = l.price - (l.cost || l.price * 0.75) - l.price * 0.04 - 2500;
+        return `
+          <article class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm hover:border-emerald-300 transition space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-medium">${l.category}</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700">${l.region}</span>
+                  <span class="px-2 py-0.5 rounded font-semibold ${statusBadgeClass(l.status)}">${l.status}</span>
+                </div>
+                <h3 class="text-base font-bold text-slate-900">${l.title}</h3>
+              </div>
+              <div class="text-right">
+                <p class="text-lg font-bold text-slate-900">${fmt(l.price)}</p>
+                <p class="text-xs font-medium ${estProfit >= 8000 ? 'text-emerald-600' : 'text-amber-600'}">Оценка прибыли: ~${fmt(estProfit)}</p>
+              </div>
+            </div>
+
+            ${l.note ? `<p class="text-xs text-slate-500">${l.note}</p>` : ''}
+
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-slate-500">Дедлайн: <b>${l.deadline || 'не указан'}</b></span>
+                <select onchange="updateStatus('${l.id}', this.value)" class="px-2 py-1 border border-slate-300 rounded bg-white">
+                  ${['Новый', 'В работе', 'Подал', 'Выиграл', 'Архив'].map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="sendToCalc(${l.price}, ${l.cost || 0})" class="px-2.5 py-1 rounded bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-medium">
+                  В калькулятор
+                </button>
+                <a href="${l.url || 'https://zakupki.gov.kg'}" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1 rounded border border-slate-300 hover:bg-slate-50">
+                  Открыть ↗
+                </a>
+                <button onclick="deleteLot('${l.id}')" class="px-2 py-1 rounded text-rose-500 hover:bg-rose-50">Удалить</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function calculate() {
+      const price = parseFloat(document.getElementById('calc-price').value) || 0;
+      const cost = parseFloat(document.getElementById('calc-cost').value) || 0;
+      const delivery = parseFloat(document.getElementById('calc-delivery').value) || 0;
+      const other = parseFloat(document.getElementById('calc-other').value) || 0;
+      const taxPct = parseFloat(document.getElementById('calc-tax').value) || 0;
+
+      const tax = price * (taxPct / 100);
+      const totalCost = cost + delivery + other + tax;
+      const profit = price - totalCost;
+      const margin = price > 0 ? (profit / price) * 100 : 0;
+
+      // Minimum bid to keep 10% margin: bid * (1 - taxPct/100 - 0.10) = cost + delivery + other
+      const denom = 1 - (taxPct / 100) - 0.10;
+      const minBid = denom > 0 ? (cost + delivery + other) / denom : 0;
+
+      document.getElementById('res-tax').textContent = fmt(tax);
+      document.getElementById('res-total-cost').textContent = fmt(totalCost);
+      const profitEl = document.getElementById('res-profit');
+      profitEl.textContent = fmt(profit);
+      profitEl.className = profit >= 0 ? 'text-emerald-600' : 'text-rose-600';
+      document.getElementById('res-margin').textContent = margin.toFixed(1) + '%';
+      document.getElementById('res-min-bid').textContent = fmt(minBid);
+
+      const badge = document.getElementById('calc-badge');
+      if (margin >= 15) {
+        badge.textContent = 'Отличная маржа';
+        badge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-100 text-emerald-800';
+      } else if (margin >= 8) {
+        badge.textContent = 'Нормально';
+        badge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = 'Низкая маржа';
+        badge.className = 'px-2.5 py-0.5 text-xs font-semibold rounded-full bg-rose-100 text-rose-800';
+      }
+    }
+
+    function openModal() {
+      document.getElementById('lot-modal').classList.remove('hidden');
+      document.getElementById('lot-modal').classList.add('flex');
+    }
+
+    function closeModal() {
+      document.getElementById('lot-modal').classList.add('hidden');
+      document.getElementById('lot-modal').classList.remove('flex');
+    }
+
+    function addLot(e) {
+      e.preventDefault();
+      const newLot = {
+        id: 'lot-' + Date.now(),
+        title: document.getElementById('new-title').value.trim(),
+        category: document.getElementById('new-category').value,
+        region: document.getElementById('new-region').value,
+        price: parseFloat(document.getElementById('new-price').value) || 0,
+        cost: parseFloat(document.getElementById('new-cost').value) || 0,
+        deadline: document.getElementById('new-deadline').value,
+        url: document.getElementById('new-url').value.trim() || 'https://zakupki.gov.kg',
+        note: document.getElementById('new-note').value.trim(),
+        status: 'Новый'
+      };
+      lots.unshift(newLot);
+      saveLots();
+      renderLots();
+      e.target.reset();
+      closeModal();
+    }
+
+    renderLots();
+    calculate();
+  </script>
+</body>
+</html>
